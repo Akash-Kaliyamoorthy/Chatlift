@@ -1,102 +1,101 @@
 import streamlit as st
 import random
-import time
+from textblob import TextBlob
 
-# Page setup
+# Simple page setup
 st.set_page_config(page_title="ChatLift", page_icon="🤗")
 
-st.title("ChatLift - Your Mental Health Companion 🤗")
+st.title("🤗 ChatLift - Mental Health Companion")
 st.write("I'm here to listen and help you feel better!")
 
 # Important warning
-st.warning("**Note:** I'm an AI companion, not a professional therapist. For crises, contact 988 (Suicide Prevention) or text HOME to 741741.")
+st.error("**🚨 Crisis Help:** Contact 988 or text HOME to 741741. I'm not a replacement for professional help.")
 
 # Initialize chat
-if 'messages' not in st.session_state:
-    st.session_state.messages = []
+if 'chat' not in st.session_state:
+    st.session_state.chat = []
 
-# Show chat history
-for message in st.session_state.messages:
-    if message["role"] == "user":
-        st.write(f"**You:** {message['content']}")
-    else:
-        st.write(f"**ChatLift:** {message['content']}")
+# Show conversation
+for message in st.session_state.chat:
+    st.write(message)
 
 # User input
 user_input = st.text_input("How are you feeling today?")
 
-# Bot responses
-wellness_tips = {
+# Wellness suggestions
+suggestions = {
     'stress': [
-        "🧘 Try deep breathing: Inhale 4s, hold 4s, exhale 6s. Repeat 5 times.",
-        "🎵 Listen to calming music for 10 minutes.",
-        "📝 Write down what's bothering you in a journal."
+        "🧘 **Deep Breathing**: Inhale 4s, hold 4s, exhale 6s. Repeat 5 times.",
+        "🎵 **Calm Music**: Listen to lo-fi or nature sounds for 10 mins.",
+        "📝 **Journal**: Write down what's stressing you for 5 minutes."
     ],
     'sad': [
-        "🎶 Play your favorite uplifting song!",
-        "📞 Text a friend just to say hello.",
-        "🌞 Step outside for 5 minutes of fresh air."
+        "🎶 **Uplifting Music**: Play your favorite happy song!",
+        "📞 **Connect**: Text a friend just to say hi.",
+        "🌞 **Sunlight**: Step outside for 5 minutes of fresh air."
     ],
     'anxious': [
-        "🌳 Name 5 things you can see around you right now.",
-        "💧 Splash cold water on your face.",
-        "📦 Try box breathing: 4-4-4-4 (inhale-hold-exhale-hold)."
+        "🌳 **Grounding**: Name 5 things you see, 4 you can touch, 3 you hear.",
+        "💧 **Cool Down**: Splash cold water on your face.",
+        "📦 **Box Breathing**: 4s in, 4s hold, 4s out, 4s hold."
     ],
     'tired': [
-        "😴 Take a 20-minute power nap if possible.",
-        "💧 Drink a glass of cold water and stretch.",
-        "🚶 Take a quick 5-minute walk."
+        "😴 **Power Nap**: 20 minutes if possible.",
+        "💧 **Hydrate**: Drink water + healthy snack.",
+        "🚶 **Quick Walk**: 5 minutes outside to refresh."
     ]
 }
 
 if user_input:
     # Add user message
-    st.session_state.messages.append({"role": "user", "content": user_input})
+    st.session_state.chat.append(f"**You:** {user_input}")
     
     # Simple mood detection
-    user_text = user_input.lower()
+    text = user_input.lower()
     
-    if any(word in user_text for word in ['stress', 'overwhelm', 'pressure']):
-        mood = 'stress'
-    elif any(word in user_text for word in ['sad', 'down', 'depress', 'lonely']):
-        mood = 'sad'
-    elif any(word in user_text for word in ['anxious', 'worry', 'nervous', 'panic']):
-        mood = 'anxious'
-    elif any(word in user_text for word in ['tired', 'exhaust', 'fatigue', 'sleep']):
-        mood = 'tired'
-    else:
-        mood = 'general'
+    # Crisis check
+    if any(word in text for word in ['suicide', 'kill myself', 'end it all', 'harm myself']):
+        response = "**ChatLift:** 🚨 **Please contact these resources immediately:**\n- **988** Suicide Prevention Lifeline\n- Text **HOME** to **741741**\n- **911** Emergency Services\nYou are not alone - professional help is available right now."
     
-    # Crisis detection
-    if any(word in user_text for word in ['suicide', 'kill myself', 'end it all']):
-        response = "🚨 **Please contact these resources now:**\n• 988 Suicide Prevention Lifeline\n• Text HOME to 741741\n• Emergency: 911\nYou are not alone - help is available."
+    # Mood-based responses
+    elif 'stress' in text or 'overwhelm' in text:
+        tip = random.choice(suggestions['stress'])
+        response = f"**ChatLift:** I hear you're feeling stressed. That's completely valid. 💙\n\n**Try this:** {tip}"
+    
+    elif 'sad' in text or 'depress' in text or 'down' in text:
+        tip = random.choice(suggestions['sad'])
+        response = f"**ChatLift:** I'm sorry you're feeling down. Remember this will pass. 🌟\n\n**Try this:** {tip}"
+    
+    elif 'anxious' in text or 'worry' in text or 'nervous' in text:
+        tip = random.choice(suggestions['anxious'])
+        response = f"**ChatLift:** Anxiety can feel overwhelming. Let's ground yourself. 🤗\n\n**Try this:** {tip}"
+    
+    elif 'tired' in text or 'exhaust' in text or 'fatigue' in text:
+        tip = random.choice(suggestions['tired'])
+        response = f"**ChatLift:** When you're tired, everything feels harder. Let's boost your energy! ⚡\n\n**Try this:** {tip}"
+    
     else:
-        if mood in wellness_tips:
-            response = f"I understand you're feeling {mood}. That's completely valid. 💙\n\n**Try this:** {random.choice(wellness_tips[mood])}"
-        else:
-            response = "Thanks for sharing. Remember to be kind to yourself today. 🌟\n\n**Quick wellness tip:** Take 3 deep breaths and drink some water!"
+        response = "**ChatLift:** Thanks for sharing. Be kind to yourself today. 🌈\n\n**Quick tip:** Take 3 deep breaths and drink some water!"
     
     # Add bot response
-    st.session_state.messages.append({"role": "assistant", "content": response})
+    st.session_state.chat.append(response)
     
     # Refresh to show new messages
     st.rerun()
 
-# Quick action buttons
+# Quick help buttons
 st.write("---")
-st.write("**Quick Help:**")
-col1, col2, col3 = st.columns(3)
-with col1:
-    if st.button("😌 Breathing Guide"):
-        st.info("4-7-8 Breathing: Inhale 4s, Hold 7s, Exhale 8s")
-with col2:
-    if st.button("🎵 Music Break"):
-        st.info("Try: Calm piano, lo-fi, or nature sounds")
-with col3:
-    if st.button("🆘 Crisis Help"):
-        st.error("988 Suicide Prevention\nText HOME to 741741")
+st.write("**Quick Actions:**")
 
-# Clear chat
+if st.button("😌 Breathing Exercise"):
+    st.info("**4-7-8 Breathing:** Inhale 4s, Hold 7s, Exhale 8s. Repeat 4 times.")
+
+if st.button("🎵 Music Break"):
+    st.info("**Try:** Calm piano, lo-fi beats, or nature sounds for 5 mins.")
+
+if st.button("📝 Journal Prompt"):
+    st.info("**Write:** 'Three things I'm grateful for today are...'")
+
 if st.button("🔄 Clear Chat"):
-    st.session_state.messages = []
+    st.session_state.chat = []
     st.rerun()
