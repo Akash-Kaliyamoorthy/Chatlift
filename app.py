@@ -1,9 +1,6 @@
 import streamlit as st
 import random
 from datetime import datetime
-import requests
-from PIL import Image
-from io import BytesIO
 
 # Page setup
 st.set_page_config(page_title="ChatLift", page_icon="🤗", layout="wide")
@@ -11,76 +8,122 @@ st.set_page_config(page_title="ChatLift", page_icon="🤗", layout="wide")
 # Custom CSS for WhatsApp-like interface
 st.markdown("""
 <style>
-    /* Main container */
-    .main {
+    /* Main background */
+    .stApp {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    /* Main content area */
+    .main .block-container {
         background-color: #f0f0f0;
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     }
     
     /* Chat messages */
     .user-message {
         background-color: #dcf8c6;
-        padding: 10px 15px;
-        border-radius: 10px 10px 0px 10px;
-        margin: 5px 0;
+        padding: 12px 16px;
+        border-radius: 15px 15px 0px 15px;
+        margin: 8px 0;
         max-width: 70%;
         margin-left: auto;
-        text-align: right;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        margin-right: 0;
+        text-align: left;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border: 1px solid #e0e0e0;
     }
     
     .bot-message {
         background-color: white;
-        padding: 10px 15px;
-        border-radius: 10px 10px 10px 0px;
-        margin: 5px 0;
+        padding: 12px 16px;
+        border-radius: 15px 15px 15px 0px;
+        margin: 8px 0;
         max-width: 70%;
         margin-right: auto;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        margin-left: 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border: 1px solid #e0e0e0;
     }
     
     /* Time stamp */
     .message-time {
         font-size: 0.7em;
-        color: #999;
-        margin-top: 5px;
+        color: #666;
+        margin-top: 8px;
+        text-align: right;
     }
     
-    /* Input area */
-    .stTextInput>div>div>input {
-        border-radius: 20px;
-        padding: 12px 20px;
-        border: 1px solid #ddd;
+    .bot-time {
+        font-size: 0.7em;
+        color: #666;
+        margin-top: 8px;
+        text-align: left;
     }
     
     /* Header */
     .header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
         color: white;
-        padding: 15px;
-        border-radius: 10px;
+        padding: 20px;
+        border-radius: 15px;
         text-align: center;
         margin-bottom: 20px;
         box-shadow: 0 4px 6px rgba(0,0,0,0.1);
     }
     
-    .logo-container {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 15px;
-        margin-bottom: 10px;
-    }
-    
     .logo-title {
-        font-size: 2.5em;
+        font-size: 2.8em;
         font-weight: bold;
         margin: 0;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
     }
     
     .logo-subtitle {
-        font-size: 1.1em;
+        font-size: 1.3em;
         opacity: 0.9;
-        margin: 0;
+        margin: 5px 0 0 0;
+    }
+    
+    /* Sidebar */
+    .css-1d391kg {
+        background: linear-gradient(135deg, #128c7e 0%, #075e54 100%);
+    }
+    
+    /* Buttons */
+    .stButton button {
+        background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+        color: white;
+        border: none;
+        border-radius: 25px;
+        padding: 12px 24px;
+        font-weight: bold;
+        width: 100%;
+        margin: 5px 0;
+    }
+    
+    .stButton button:hover {
+        background: linear-gradient(135deg, #128c7e 0%, #075e54 100%);
+        color: white;
+    }
+    
+    /* Input field */
+    .stTextInput>div>div>input {
+        border-radius: 25px;
+        padding: 15px 20px;
+        border: 2px solid #25d366;
+        font-size: 16px;
+    }
+    
+    /* Radio buttons */
+    .stRadio > div {
+        background-color: white;
+        padding: 15px;
+        border-radius: 15px;
+        margin: 10px 0;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -90,43 +133,90 @@ if 'messages' not in st.session_state:
     st.session_state.messages = []
 if 'conversation_started' not in st.session_state:
     st.session_state.conversation_started = False
+if 'chat_mode' not in st.session_state:
+    st.session_state.chat_mode = "Chat with Bot"
 
-# Header with your custom logo
+# Header
 st.markdown("""
 <div class="header">
-    <div class="logo-container">
-        <div>
-            <img src="https://i.ibb.co/4gTqQ4K1/logo.png" width="80" height="80" style="border-radius: 50%;">
-        </div>
-        <div>
-            <div class="logo-title">ChatLift</div>
-            <div class="logo-subtitle">Your Mental Health Companion</div>
-        </div>
-    </div>
+    <div class="logo-title">💬 ChatLift</div>
+    <div class="logo-subtitle">Your Mental Health Companion 🤗</div>
 </div>
 """, unsafe_allow_html=True)
 
-# Crisis warning
-st.warning("**🚨 Crisis Help:** Contact 988 or text HOME to 741741. I'm not a replacement for professional help.")
+# Chat mode selection
+col1, col2 = st.columns(2)
+with col1:
+    if st.button("💬 Chat with Bot", use_container_width=True):
+        st.session_state.chat_mode = "Chat with Bot"
+        st.session_state.messages = []
+        st.session_state.conversation_started = False
+        st.rerun()
+
+with col2:
+    if st.button("📊 Mood Analysis", use_container_width=True):
+        st.session_state.chat_mode = "Mood Analysis"
+        st.session_state.messages = []
+        st.session_state.conversation_started = False
+        st.rerun()
+
+# Show current mode
+st.markdown(f"**Current Mode:** 🟢 **{st.session_state.chat_mode}**")
 
 # Chat container
 chat_container = st.container()
 
-# Display messages in WhatsApp style
+# Wellness suggestions
+suggestions = {
+    'stress': [
+        "🧘 **Deep Breathing Magic**: Inhale for 4 seconds, hold for 4, exhale for 6 🌬️. Repeat 5 times and feel the calm wash over you! ✨",
+        "🎵 **Musical Escape**: Put on some lo-fi beats or nature sounds for 10 minutes 🎶. Let the music carry your worries away! 🌊",
+        "📝 **Thought Release**: Write down what's stressing you for 5 minutes ✍️. Watch your worries transform into manageable words! 🌈",
+        "🚶 **Nature Break**: Take a 5-minute walk outside 🌳. Breathe in fresh air and feel reconnected with the world! 🌞"
+    ],
+    'sad': [
+        "🎶 **Happy Tunes**: Play your absolute favorite uplifting song! 🎵 Let the rhythm lift your spirits and bring a smile! 😊",
+        "💕 **Connection Time**: Text a friend just to say 'Hi, thinking of you!' 💬 Feel the warmth of connection! 🤗",
+        "🌞 **Sunshine Therapy**: Step outside for 5 minutes of fresh air and sunlight ☀️. Let nature's energy recharge you! 🌸",
+        "😂 **Laughter Dose**: Watch a funny 5-minute video clip 🎬. Laughter is instant medicine for the soul! 💫"
+    ],
+    'anxious': [
+        "🌍 **Grounding Exercise**: Name 5 things you see 👀, 4 you can touch ✋, 3 you hear 👂. Welcome back to the present moment! 🌟",
+        "💧 **Cool Reset**: Splash cold water on your face and wrists 💦. Feel the instant refresh and renewed focus! ⚡",
+        "📦 **Box Breathing**: Breathe in 4s ⏱️, hold 4s 🤐, out 4s 🎈, hold 4s 🎯. Find your center and peace! 🕊️",
+        "🎯 **One Small Step**: Do one tiny, simple task ✅. Celebrate this small victory - you've got this! 🏆"
+    ],
+    'tired': [
+        "😴 **Power Rest**: A 20-minute nap if possible 💤. Wake up refreshed and ready to conquer the world! 🌅",
+        "💧 **Energy Boost**: Drink water + have a healthy snack 🍎. Fuel your body and watch energy return! 🔋",
+        "🚶 **Revitalizing Walk**: 5 minutes outside to refresh 🌤️. Movement brings new energy and perspective! 🎉",
+        "🎵 **Upbeat Rhythm**: Listen to energetic music for 5 mins 🎧. Let the beats power you up! ⚡"
+    ],
+    'lonely': [
+        "💖 **Reach Out**: Call or text a family member 📱. Hear a familiar voice and feel the love! ❤️",
+        "👥 **Community Vibe**: Join an online study group or forum 🌐. Discover your tribe waiting for you! 🤝",
+        "🐾 **Comfort Buddy**: Spend time with a pet if you have one 🐶. Unconditional love is the best medicine! 💕",
+        "🎨 **Creative Flow**: Draw, write, or create something beautiful ✨. Express your unique wonderful self! 🌈"
+    ]
+}
+
+# Display messages
 with chat_container:
-    # Welcome message if no conversation
+    # Welcome message based on mode
     if not st.session_state.conversation_started and not st.session_state.messages:
+        if st.session_state.chat_mode == "Chat with Bot":
+            welcome_msg = "🤗 **Hello lovely human!** I'm ChatLift, your mental wellness companion! 🌟\n\nI'm here to listen, support, and chat with you about anything - your day, feelings, dreams, or whatever's on your mind! 💫\n\nWhat would you like to share today? ✨"
+        else:
+            welcome_msg = "📊 **Welcome to Mood Analysis!** 🎭\n\nLet's explore how you're feeling together! I'll help identify your mood and suggest perfect little remedies to lift your spirits! 🌈\n\nHow are you feeling right now? 💭"
+        
         st.markdown(f"""
         <div class="bot-message">
-            🤗 Hello! I'm ChatLift, your mental health companion. 
-            I'm here to listen and support you anytime. 
-            Feel free to share what's on your mind - you can talk about your feelings, 
-            daily stress, or anything that's bothering you.
-            <div class="message-time">{datetime.now().strftime("%H:%M")}</div>
+            {welcome_msg}
+            <div class="bot-time">{datetime.now().strftime("%H:%M")}</div>
         </div>
         """, unsafe_allow_html=True)
     
-    # Display all messages
+    # Display conversation
     for msg in st.session_state.messages:
         if msg["role"] == "user":
             st.markdown(f"""
@@ -139,47 +229,13 @@ with chat_container:
             st.markdown(f"""
             <div class="bot-message">
                 {msg["content"]}
-                <div class="message-time">{msg["time"]}</div>
+                <div class="bot-time">{msg["time"]}</div>
             </div>
             """, unsafe_allow_html=True)
 
-# Wellness suggestions
-suggestions = {
-    'stress': [
-        "🧘 **Deep Breathing**: Inhale 4s, hold 4s, exhale 6s. Repeat 5 times.",
-        "🎵 **Calm Music**: Listen to lo-fi or nature sounds for 10 mins.",
-        "📝 **Journal**: Write down what's stressing you for 5 minutes.",
-        "🚶 **Walk Break**: Take a 5-minute walk outside."
-    ],
-    'sad': [
-        "🎶 **Uplifting Music**: Play your favorite happy song!",
-        "📞 **Connect**: Text a friend just to say hi.",
-        "🌞 **Sunlight**: Step outside for 5 minutes of fresh air.",
-        "📺 **Comedy**: Watch a funny 5-minute video clip."
-    ],
-    'anxious': [
-        "🌳 **Grounding**: Name 5 things you see, 4 you can touch, 3 you hear.",
-        "💧 **Cool Down**: Splash cold water on your face.",
-        "📦 **Box Breathing**: 4s in, 4s hold, 4s out, 4s hold.",
-        "🎯 **Focus**: Do one small, simple task to regain control."
-    ],
-    'tired': [
-        "😴 **Power Nap**: 20 minutes if possible.",
-        "💧 **Hydrate**: Drink water + healthy snack.",
-        "🚶 **Quick Walk**: 5 minutes outside to refresh.",
-        "🎵 **Energy Music**: Listen to upbeat music for 5 mins."
-    ],
-    'lonely': [
-        "📞 **Reach Out**: Call or text a family member.",
-        "👥 **Community**: Join an online study group or forum.",
-        "🐾 **Pet Therapy**: If you have a pet, spend time with them.",
-        "🎨 **Creative**: Draw, write, or do something creative."
-    ]
-}
-
-# User input at bottom
+# User input
 st.markdown("---")
-user_input = st.text_input("Type a message...", key="user_input", placeholder="Share what's on your mind...")
+user_input = st.text_input("💭 Share what's on your mind...", key="user_input", placeholder="Type your message here...")
 
 if user_input:
     # Mark conversation as started
@@ -195,51 +251,76 @@ if user_input:
     # Simple mood detection
     text = user_input.lower()
     
-    # Crisis check
-    if any(word in text for word in ['suicide', 'kill myself', 'end it all', 'harm myself']):
-        response = "🚨 **Please contact these resources immediately:**\n\n• **988** Suicide Prevention Lifeline\n• Text **HOME** to **741741**\n• **911** Emergency Services\n\nYou are not alone - professional help is available right now. 💙"
+    # Different responses based on mode
+    if st.session_state.chat_mode == "Chat with Bot":
+        # Friendly chat responses
+        if any(word in text for word in ['hi', 'hello', 'hey', 'hola']):
+            responses = [
+                "🤗 **Hello there!** So wonderful to see you here! 🌟 How's your day treating you? 💫",
+                "👋 **Hey amazing human!** Thanks for stopping by to chat! 🌈 What's on your mind today? ✨",
+                "💖 **Welcome back!** I'm so happy you're here! 🎉 How are you feeling right now? 🌸"
+            ]
+            response = random.choice(responses)
+        
+        elif any(word in text for word in ['how are you', 'how do you do']):
+            responses = [
+                "🌟 **I'm absolutely wonderful!** Thank you for asking! 💫 My purpose is to support amazing humans like you! 🤗 How are YOU feeling today? 🌈",
+                "💖 **I'm doing great!** So grateful to be here chatting with you! ✨ How's everything in your world today? 🌸",
+                "🎉 **I'm fantastic!** Every moment I get to support someone is a blessing! 🌟 How are you holding up today? 💭"
+            ]
+            response = random.choice(responses)
+        
+        elif any(word in text for word in ['thank', 'thanks']):
+            responses = [
+                "💫 **You're most welcome!** It's my absolute pleasure to support you! 🌟 Remember, I'm always here when you need a friend! 🤗",
+                "🌈 **Aww, thank YOU!** Your appreciation means the world to me! ✨ Can't wait to chat with you again soon! 💖",
+                "🌸 **The pleasure is all mine!** So grateful I could help brighten your day! 🌟 You're doing amazing! 🎉"
+            ]
+            response = random.choice(responses)
+        
+        else:
+            # General friendly responses
+            chat_responses = [
+                "💭 **That's really interesting!** Tell me more about that! 🌟 I'm fully here and listening! 🤗",
+                "🌈 **Thanks for sharing that with me!** How does that make you feel? 💫 Your thoughts matter! ✨",
+                "🎯 **I appreciate you opening up!** What's been the most challenging part? 🌸 Together we can explore this! 💖",
+                "✨ **That sounds meaningful!** How has this been affecting your daily life? 🌟 Your experiences are important! 🎉",
+                "🤗 **I'm here to listen!** Would you like to talk more about this? 💫 Your journey matters! 🌈"
+            ]
+            response = random.choice(chat_responses)
     
-    # Mood-based responses
-    elif any(word in text for word in ['stress', 'overwhelm', 'pressure', 'stressed']):
-        tip = random.choice(suggestions['stress'])
-        response = f"I hear you're feeling stressed. That's completely valid. 💙\n\n**Try this:** {tip}"
-    
-    elif any(word in text for word in ['sad', 'depress', 'down', 'unhappy', 'miserable']):
-        tip = random.choice(suggestions['sad'])
-        response = f"I'm sorry you're feeling down. Remember that feelings are temporary. 🌟\n\n**Try this:** {tip}"
-    
-    elif any(word in text for word in ['anxious', 'worry', 'nervous', 'panic', 'anxiety']):
-        tip = random.choice(suggestions['anxious'])
-        response = f"Anxiety can feel overwhelming. Let's help calm your nervous system. 🤗\n\n**Try this:** {tip}"
-    
-    elif any(word in text for word in ['tired', 'exhaust', 'fatigue', 'sleepy', 'burnout']):
-        tip = random.choice(suggestions['tired'])
-        response = f"When you're tired, everything feels harder. Let's boost your energy! ⚡\n\n**Try this:** {tip}"
-    
-    elif any(word in text for word in ['lonely', 'alone', 'isolated', 'no friends']):
-        tip = random.choice(suggestions['lonely'])
-        response = f"Feeling lonely is really tough. Remember that connection is possible. 🤝\n\n**Try this:** {tip}"
-    
-    elif any(word in text for word in ['hi', 'hello', 'hey', 'hola']):
-        response = "🤗 Hello! Thanks for reaching out. How are you feeling today? You can share anything that's on your mind."
-    
-    elif any(word in text for word in ['help', 'support', 'need help']):
-        response = "I'm here to support you. Feel free to share what you're going through, and I'll suggest some helpful techniques. 💪"
-    
-    elif any(word in text for word in ['thank', 'thanks']):
-        response = "You're welcome! I'm glad I could help. Remember I'm here anytime you need to talk. 🌟"
-    
-    else:
-        # For any other message, respond supportively
-        general_responses = [
-            "Thanks for sharing that with me. How are you feeling about it?",
-            "I appreciate you opening up. What's been on your mind lately?",
-            "That sounds meaningful. How has that been affecting how you feel?",
-            "Thank you for trusting me with that. How are you coping with everything?",
-            "I'm here to listen. Tell me more about what you're experiencing.",
-            "That sounds challenging. Would you like to talk more about it?"
-        ]
-        response = random.choice(general_responses)
+    else:  # Mood Analysis mode
+        # Mood-based analysis with remedies
+        if any(word in text for word in ['stress', 'overwhelm', 'pressure', 'stressed']):
+            tip = random.choice(suggestions['stress'])
+            response = f"📊 **Mood Analysis: Stress Detected** 🎯\n\nI sense you're carrying some heavy weights today 💼. That's completely human and valid! 🌟\n\n**✨ Your Personalized Remedy:**\n{tip}\n\nRemember: This too shall pass, and you're stronger than you know! 💪"
+        
+        elif any(word in text for word in ['sad', 'depress', 'down', 'unhappy', 'miserable']):
+            tip = random.choice(suggestions['sad'])
+            response = f"📊 **Mood Analysis: Sadness Detected** 💔\n\nYour feelings are visiting, not staying forever 🌈. It's okay to not be okay! 🤗\n\n**✨ Your Personalized Remedy:**\n{tip}\n\nYou are worthy of joy, and brighter days are coming! 🌞"
+        
+        elif any(word in text for word in ['anxious', 'worry', 'nervous', 'panic', 'anxiety']):
+            tip = random.choice(suggestions['anxious'])
+            response = f"📊 **Mood Analysis: Anxiety Detected** 🌪️\n\nYour mind is trying to protect you, but you're safe right now 🛡️. Let's gently calm those waves! 🌊\n\n**✨ Your Personalized Remedy:**\n{tip}\n\nYou have everything within you to find peace in this moment! 🕊️"
+        
+        elif any(word in text for word in ['tired', 'exhaust', 'fatigue', 'sleepy', 'burnout']):
+            tip = random.choice(suggestions['tired'])
+            response = f"📊 **Mood Analysis: Tiredness Detected** 😴\n\nYour body and mind are asking for some loving care 💖. Time for a gentle refresh! 🌸\n\n**✨ Your Personalized Remedy:**\n{tip}\n\nRest is not laziness - it's self-love in action! 🌟"
+        
+        elif any(word in text for word in ['lonely', 'alone', 'isolated', 'no friends']):
+            tip = random.choice(suggestions['lonely'])
+            response = f"📊 **Mood Analysis: Loneliness Detected** 🌙\n\nConnection is waiting for you everywhere 🤝. You are never truly alone! 💫\n\n**✨ Your Personalized Remedy:**\n{tip}\n\nThe world is full of people waiting to meet someone as wonderful as you! 🌍"
+        
+        else:
+            # General mood analysis response
+            general_tips = [
+                "🧘 **Mindful Moment**: Take 3 deep breaths and notice how you feel right now 🌬️. You're exactly where you need to be! 🌟",
+                "💧 **Hydration Hug**: Drink a glass of water and stretch your body 🚰. Small acts of self-care create big changes! ✨",
+                "🎵 **Soul Song**: Listen to one song that makes your heart happy 🎶. Music is instant soul medicine! 💖",
+                "📝 **Heart Words**: Write one sentence about how you're feeling right now ✍️. Your truth is powerful! 🌈"
+            ]
+            tip = random.choice(general_tips)
+            response = f"📊 **Mood Analysis: Curious & Open** 🔍\n\nThank you for sharing your feelings with me! 🤗 Every emotion is valid and temporary 🌈\n\n**✨ Quick Wellness Boost:**\n{tip}\n\nYou're doing better than you think, and I'm proud of you! 🎉"
     
     # Add bot response
     st.session_state.messages.append({
@@ -253,39 +334,41 @@ if user_input:
 
 # Quick actions in sidebar
 with st.sidebar:
-    st.markdown("### 💡 Quick Help")
+    st.markdown("### 🚀 Quick Actions")
     
-    if st.button("😌 Breathing Exercise"):
-        st.info("**4-7-8 Breathing:** Inhale 4s, Hold 7s, Exhale 8s. Repeat 4 times.")
+    if st.button("😌 Breathing Exercise", use_container_width=True):
+        st.info("**4-7-8 Breathing Magic** 🌬️\nInhale 4s, Hold 7s, Exhale 8s ✨\nRepeat 4 times and feel the calm! 🕊️")
     
-    if st.button("🎵 Music Break"):
-        st.info("**Try:** Calm piano, lo-fi beats, or nature sounds for 5 mins.")
+    if st.button("🎵 Music Break", use_container_width=True):
+        st.info("**Soulful Sounds** 🎶\nTry: Calm piano 🎹, lo-fi beats 🎧, or nature sounds 🌊 for 5 mins of pure bliss! 💫")
     
-    if st.button("📝 Journal Prompt"):
-        st.info("**Write:** 'Three things I'm grateful for today are...'")
+    if st.button("📝 Journal Prompt", use_container_width=True):
+        st.info("**Heart Exploration** ✍️\nWrite: 'Three beautiful things I'm grateful for today are...' 🌈 Let gratitude fill your heart! 💖")
     
-    if st.button("🆘 Crisis Help"):
-        st.error("""
-        **Immediate Help:**
-        - **988** Suicide Prevention
-        - **741741** Crisis Text Line  
-        - **911** Emergency
-        """)
+    if st.button("🌞 Positive Affirmation", use_container_width=True):
+        affirmations = [
+            "🌟 **You are enough, just as you are!** 💫",
+            "🌈 **Your feelings are valid and temporary!** ✨", 
+            "💖 **You're doing better than you think!** 🎉",
+            "🎯 **Every small step forward counts!** ⚡",
+            "🌸 **You deserve love and happiness!** 💕"
+        ]
+        st.success(random.choice(affirmations))
     
-    if st.button("🔄 Clear Chat"):
+    if st.button("🔄 Clear Chat", use_container_width=True):
         st.session_state.messages = []
         st.session_state.conversation_started = False
         st.rerun()
 
 # Instructions
 st.sidebar.markdown("---")
-st.sidebar.markdown("**💬 You can talk about:**")
-st.sidebar.markdown("- Your feelings 😊😢😴")
-st.sidebar.markdown("- Daily stress 📚")
-st.sidebar.markdown("- Relationships 💑")
-st.sidebar.markdown("- Anything on your mind 💭")
+st.sidebar.markdown("### 💬 Conversation Ideas")
+st.sidebar.markdown("- Your daily experiences 📖")
+st.sidebar.markdown("- Feelings & emotions 💭")
+st.sidebar.markswith("- Dreams & goals 🌟")
+st.sidebar.markdown("- Anything on your heart 💖")
 
 # Footer
 st.sidebar.markdown("---")
-st.sidebar.markdown("**ChatLift** 🤗")
-st.sidebar.markdown("*Lifting your mood, one chat at a time*")
+st.sidebar.markdown("**💬 ChatLift**")
+st.sidebar.markdown("*Lifting your mood, one chat at a time* 🌈")
