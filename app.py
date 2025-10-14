@@ -5,7 +5,7 @@ from datetime import datetime
 # Page setup
 st.set_page_config(page_title="ChatLift", page_icon="🤗", layout="wide")
 
-# WhatsApp-style CSS
+# WhatsApp-style CSS with BLACK TEXT
 st.markdown("""
 <style>
     /* Main container */
@@ -23,6 +23,7 @@ st.markdown("""
         max-width: 70%;
         border: 1px solid #e0e0e0;
         box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        color: black;
     }
     
     /* Bot messages - LEFT side */
@@ -35,6 +36,7 @@ st.markdown("""
         max-width: 70%;
         border: 1px solid #e0e0e0;
         box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        color: black;
     }
     
     /* Time stamp */
