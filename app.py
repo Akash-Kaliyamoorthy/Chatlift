@@ -167,7 +167,7 @@ if not st.session_state.messages:
 st.markdown("---")
 user_input = st.text_input("💭 Type your message here...", key="user_input", placeholder="Share what's on your mind...")
 
-# Response system
+# Response system - FIXED VERSION
 if user_input and user_input != st.session_state.last_input:
     st.session_state.last_input = user_input
     
@@ -180,7 +180,7 @@ if user_input and user_input != st.session_state.last_input:
     
     text = user_input.lower()
     
-    # CHAT MODE responses
+    # CHAT MODE responses - IMPROVED!
     if st.session_state.chat_mode == "💬 Chat with Bot":
         if any(word in text for word in ['hi', 'hello', 'hey']):
             responses = [
@@ -190,24 +190,66 @@ if user_input and user_input != st.session_state.last_input:
             ]
             response = random.choice(responses)
         
+        elif any(word in text for word in ['stress', 'stressed', 'overwhelm', 'pressure']):
+            responses = [
+                "😔 **I hear that stress loud and clear.** Exam pressure can feel overwhelming, but remember - this is temporary! 🌟 Would you like to try a quick breathing exercise? 🧘",
+                "💼 **That sounds really tough.** Academic stress is completely valid! 🌈 How about we break this down together? You're stronger than you think! 💪",
+                "🌪️ **I feel the weight in your words.** Stress can make everything feel heavier. 🌟 Remember to be kind to yourself - you're doing your best! 🌸"
+            ]
+            response = random.choice(responses)
+        
+        elif any(word in text for word in ['bad', 'worst', 'terrible', 'awful', 'horrible']):
+            responses = [
+                "💔 **I'm really sorry you're going through this.** Those 'worst' feelings can be so heavy. 🌟 I'm here with you - you don't have to carry it alone. 🤗",
+                "🌧️ **That sounds incredibly difficult.** When everything feels 'worst,' remember that feelings are visitors, not permanent residents. 🌈 I'm listening. 💫",
+                "🫂 **My heart goes out to you.** Those dark moments can feel endless, but dawn always follows night. 🌅 I'm here to sit with you in this. 💖"
+            ]
+            response = random.choice(responses)
+        
+        elif any(word in text for word in ['sad', 'depress', 'down', 'unhappy', 'miserable']):
+            responses = [
+                "🌧️ **I'm holding space for your sadness.** It takes courage to share these feelings. 🌟 However dark it feels now, light will find its way back. ✨",
+                "💙 **Your sadness is valid and heard.** Sometimes the heart needs to feel heavy before it can feel light again. 🌈 I'm here with you. 🤗",
+                "🌸 **Thank you for trusting me with your feelings.** Sadness can feel lonely, but you're not alone in this. 💫 I'm right here with you. 💖"
+            ]
+            response = random.choice(responses)
+        
+        elif any(word in text for word in ['anxious', 'worry', 'nervous', 'panic', 'anxiety']):
+            responses = [
+                "🌪️ **I sense the anxiety swirling.** That fight-or-flight feeling is so real. 🌟 Let's breathe through this together - you're safe here. 🕊️",
+                "🌀 **Anxiety can make everything feel so urgent.** Remember: This moment will pass. 🌈 You have everything within you to find calm. 💫",
+                "🛡️ **I hear the worry in your words.** Your mind is trying to protect you, but you're actually safe right now. 🌟 Let's ground ourselves together. 🌸"
+            ]
+            response = random.choice(responses)
+        
+        elif any(word in text for word in ['tired', 'exhaust', 'fatigue', 'sleepy', 'burnout']):
+            responses = [
+                "😴 **Your body and mind are asking for rest.** That exhaustion is real and valid. 🌟 How about we honor that need together? 💤",
+                "⚡ **I hear that tiredness deep in my bones.** Burnout is your system saying 'enough.' 🌈 You deserve gentle care and rest. 🌸",
+                "🌙 **That fatigue sounds overwhelming.** Remember that rest isn't lazy - it's essential fuel. 💫 Your worth isn't measured by productivity. 💖"
+            ]
+            response = random.choice(responses)
+        
         elif any(word in text for word in ['thank', 'thanks']):
             responses = [
-                "💫 **You're most welcome!** It's my pleasure to chat with you! 🌟",
-                "🌈 **Aww, thank YOU!** Your appreciation means so much! ✨",
-                "🌸 **The pleasure is all mine!** So glad I could help! 🌟"
+                "💫 **You're most welcome!** It's my absolute pleasure to be here for you! 🌟",
+                "🌈 **Aww, thank YOU!** Your trust means the world to me! ✨",
+                "🌸 **The honor is all mine!** So grateful I can support you! 💖"
             ]
             response = random.choice(responses)
         
         else:
+            # Better general responses
             chat_responses = [
-                "💭 **That's really interesting!** Tell me more about that! 🌟",
-                "🌈 **Thanks for sharing!** How does that make you feel? 💫",
-                "✨ **I appreciate you opening up!** What's been on your mind? 🌸",
-                "🤗 **I'm here to listen!** Would you like to talk more about this? 💫"
+                "💭 **Thank you for sharing that with me.** How is that sitting with you right now? 🌟",
+                "🌈 **I appreciate you opening up.** What's the heart of what you're feeling? 💫",
+                "✨ **That sounds meaningful.** How has this been living in your body and mind? 🌸",
+                "🤗 **I'm here with you in this.** Would you like to explore this feeling more together? 💖",
+                "🎯 **Thanks for trusting me with that.** What would feel supportive right now? 🌟"
             ]
             response = random.choice(chat_responses)
     
-    # MOOD ANALYSIS mode
+    # MOOD ANALYSIS mode - SAME AS BEFORE
     else:
         if any(word in text for word in ['stress', 'overwhelm', 'pressure']):
             remedies = [
